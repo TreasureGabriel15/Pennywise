@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pennywise</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='28' fill='%23426b55'/><text x='50' y='72' font-size='64' font-weight='800' text-anchor='middle' fill='white' font-family='sans-serif'>P</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- Login / register -->
+<div id="auth" class="auth-page" hidden>
+  <form id="authForm" class="auth-card">
+    <div class="brand"><span class="brand-mark">P</span>Pennywise</div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted">Plan what you’ll spend, then see where it really went.</p>
+    <label>Email<input id="email" type="email" autocomplete="email" required></label>
+    <label>Password<input id="password" type="password" minlength="8" placeholder="8+ characters" autocomplete="current-password" required></label>
+    <p class="form-error" id="authErr" role="alert"></p>
+    <button class="primary-btn wide" type="submit" id="authBtn">Log in</button>
+    <button type="button" class="text-btn" id="authToggle">New here? Create an account</button>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="app-shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">P</span>Pennywise</div>
+    <div class="eyebrow pad">WORKSPACE</div>
+    <nav class="side-nav">
+      <a class="nav-link" href="#dashboard" data-view="dashboard"><span>◫</span>Dashboard</a>
+      <a class="nav-link" href="#plan" data-view="plan"><span>☰</span>Spending list</a>
+      <a class="nav-link" href="#transactions" data-view="transactions"><span>⇄</span>Transactions</a>
+    </nav>
+    <div class="sidebar-bottom"><i class="dot"></i><span id="who"></span><button class="text-btn" id="logout">Log out</button></div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div><div class="eyebrow">OVERVIEW</div><h1 id="title">Dashboard</h1></div>
+      <button class="primary-btn" id="addBtn">+ Add transaction</button>
+    </header>
+
+    <main class="content-wrap">
+      <div class="month-row">
+        <div><div class="eyebrow">SHOWING</div><h2 id="monthName"></h2></div>
+        <div class="controls"><input id="month" type="month" aria-label="Month"><select id="cur" aria-label="Currency"><option>$</option><option>€</option><option>£</option><option>₦</option></select></div>
+      </div>
+
+      <section id="v-dashboard" class="view">
+        <div class="summary-grid">
+          <div class="summary-card balance-card"><div class="card-label">Balance</div><div class="card-value" id="sBal"></div><div class="card-hint">Income minus spending</div></div>
+          <div class="summary-card"><div class="card-label">Income</div><div class="card-value income-text" id="sInc"></div><div class="card-hint">Money in this month</div></div>
+          <div class="summary-card"><div class="card-label">Expenses</div><div class="card-value expense-text" id="sExp"></div><div class="card-hint">Money out this month</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Last six months</h3><p>Income and spending side by side</p></div>
+              <div class="legend"><span><i class="g"></i>Income</span><span><i class="c"></i>Spent</span></div></div>
+            <svg id="trend" viewBox="0 0 420 200" width="100%" role="img" aria-label="Income and spending, last six months"></svg>
+          </div>
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Spending plan</h3><p>What you still expect to spend</p></div><a class="text-link" href="#plan">Open list</a></div>
+            <div class="insight-number" id="iLeft"></div>
+            <div class="insight-caption">left after your plan is paid</div>
+            <div class="progress-track"><div class="progress-fill" id="iBar"></div></div>
+            <div class="insight-foot"><span>Already spent <strong id="iSpent"></strong></span><span>Still planned <strong id="iPlanned"></strong></span></div>
+          </div>
+        </div>
+        <div class="dashboard-grid even">
+          <div class="panel"><div class="panel-heading"><div><h3>Where it went</h3><p>Spending by category</p></div></div><div id="bars"></div></div>
+          <div class="panel recent-panel"><div class="panel-heading"><div><h3>Recent</h3><p>Latest transactions</p></div><a class="text-link" href="#transactions">See all</a></div><div id="recent"></div></div>
+        </div>
+      </section>
+
+      <section id="v-plan" class="view" hidden>
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Spending list</h3><p>Write down what you plan to spend. Mark an item as spent and it’s counted automatically.</p></div></div>
+          <form id="planForm" class="inline-form">
+            <input id="pTitle" placeholder="What will you spend on?" required>
+            <input id="pCat" placeholder="Category" list="cats" required>
+            <input id="pAmt" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+            <button class="primary-btn" type="submit">Add to list</button>
+          </form>
+          <div id="plan"></div>
+        </div>
+      </section>
+
+      <section id="v-transactions" class="view" hidden>
+        <div class="panel recent-panel"><div class="panel-heading"><div><h3>All transactions</h3><p id="txCount"></p></div></div><div id="txAll"></div></div>
+      </section>
+    </main>
+    <footer>Your data is stored on your account, not shared.</footer>
+  </div>
+</div>
+
+<!-- Add transaction -->
+<div id="modal" class="modal-backdrop" hidden>
+  <form id="txForm" class="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-heading"><div><div class="eyebrow">NEW</div><h2 id="mTitle">Add transaction</h2></div><button type="button" class="close-btn" id="closeModal" aria-label="Close">×</button></div>
+    <div class="type-switch">
+      <button type="button" data-type="expense" class="selected expense-selected">Expense</button>
+      <button type="button" data-type="income">Income</button>
+    </div>
+    <label>Amount<input id="tAmt" type="number" step="0.01" min="0.01" required></label>
+    <div class="form-two">
+      <label>Category<input id="tCat" list="cats" required></label>
+      <label>Date<input id="tDate" type="date" required></label>
+    </div>
+    <label>Note (optional)<input id="tDesc" maxlength="200"></label>
+    <p class="form-error" id="txErr" role="alert"></p>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save transaction</button></div>
+  </form>
+</div>
+<datalist id="cats"></datalist>
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
